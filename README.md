@@ -1,12 +1,12 @@
 # ComposeRestartClaimKit
 
 Ask a model about compose restart policies and the mistakes are specific. "With `restart: on-failure`, Docker restarts
-the container even when it exits with code 0": `on-failure` acts only on a non-zero exit code. "Stop it with
-`docker stop` and `restart: always` brings it back": a manual stop is left alone. "If both are set, `restart:` takes
-precedence over `deploy.restart_policy`": compose uses `deploy.restart_policy`, without a warning. "`docker compose
-config` will catch a typo in the restart policy": it passes `always:3` and `sometimes`, and only `docker compose up`
-fails. Ask for a file and you may get `restart: always:3`, which makes `up` fail, or `restart: on-failure:abc`, which
-compose accepts and retries without a limit.
+the container even when it exits with code 0": `on-failure` acts only on a non-zero exit code. "If you stop it with
+`docker stop`, `restart: always` brings it back right away": a manual stop is left alone. "If both are set, `restart:`
+takes precedence over `deploy.restart_policy`": compose uses `deploy.restart_policy`, without a warning. "`docker
+compose config` will catch a typo in the restart policy": it passes `always:3` and `sometimes`, and only `docker
+compose up` fails. Ask for a file and you may get `restart: always:3`, which makes `up` fail, or `restart:
+on-failure:abc`, which compose accepts and retries without a limit.
 
 ComposeRestartClaimKit reads what an answer says about restart policies (`no`, `always`, `on-failure[:N]`,
 `unless-stopped`, `deploy.restart_policy`) and checks it against what Docker Compose 2.32.4 and Engine 27.4 do.
