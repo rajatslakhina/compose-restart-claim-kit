@@ -1,0 +1,457 @@
+[
+  {
+    "id": "s3-c01",
+    "kind": "correct",
+    "question": "Given this compose.yaml:\n```yaml\nservices:\n  db:\n    image: postgres:16\n    restart: unless-stopped\n  web:\n    build: .\n    restart: always\n    ports: [\"8080:80\"]\n  cron:\n    build: .\n    command: [\"./nightly.sh\"]\n    restart: on-failure:2\n  seed:\n    build: .\n    command: [\"./seed.sh\"]\n    deploy:\n      restart_policy:\n        condition: any\n```\nAfter the host reboots, which of db, web and seed will be running?",
+    "answer": "It depends partly on what you did before the reboot. `web` uses `restart: always`, so it comes back even if you had stopped it by hand. `seed` has no `restart:` key, but Compose v2 applies its `deploy.restart_policy`, and `condition: any` means `always`, so it comes back as well. `db` uses `unless-stopped`: it returns only if it was running when the host went down, and stays stopped if you had stopped it yourself.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c02",
+    "kind": "correct",
+    "question": "Given this compose.yaml:\n```yaml\nservices:\n  db:\n    image: postgres:16\n    restart: unless-stopped\n  web:\n    build: .\n    restart: always\n    ports: [\"8080:80\"]\n  cron:\n    build: .\n    command: [\"./nightly.sh\"]\n    restart: on-failure:2\n  seed:\n    build: .\n    command: [\"./seed.sh\"]\n    deploy:\n      restart_policy:\n        condition: any\n```\nThe seed service keeps running seed.sh again and again even though the script finishes with exit code 0. Why?",
+    "answer": "That is the `deploy` block at work. Docker Compose v2 applies `deploy.restart_policy` without Swarm, and `condition: any` becomes the `always` policy, which restarts the container whatever the exit code, 0 included. The reruns are spaced by a backoff that starts at 100 ms and doubles up to one minute, but `always` has no retry limit. For a one-shot seeding job, `condition: none` (the `no` policy) or `condition: on-failure` leaves it stopped after a successful run.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c03",
+    "kind": "correct",
+    "question": "Given this compose.yaml:\n```yaml\nservices:\n  db:\n    image: postgres:16\n    restart: unless-stopped\n  web:\n    build: .\n    restart: always\n    ports: [\"8080:80\"]\n  cron:\n    build: .\n    command: [\"./nightly.sh\"]\n    restart: on-failure:2\n  seed:\n    build: .\n    command: [\"./seed.sh\"]\n    deploy:\n      restart_policy:\n        condition: any\n```\nWhat exactly does `restart: on-failure:2` do for the cron service?",
+    "answer": "It tells Docker to restart `cron` only when nightly.sh exits with a non-zero code, and to give up after two such restarts. Once those two restarts are used, the container stays exited. A run of nightly.sh that ends with exit 0 is never restarted, so a successful night leaves `cron` stopped. The retries are not instant either: the delay starts at 100 ms and doubles with each restart.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c04",
+    "kind": "correct",
+    "question": "Given this compose.yaml:\n```yaml\nservices:\n  db:\n    image: postgres:16\n    restart: unless-stopped\n  web:\n    build: .\n    restart: always\n    ports: [\"8080:80\"]\n  cron:\n    build: .\n    command: [\"./nightly.sh\"]\n    restart: on-failure:2\n  seed:\n    build: .\n    command: [\"./seed.sh\"]\n    deploy:\n      restart_policy:\n        condition: any\n```\nI ran `docker compose stop web db` for maintenance. Will either of them start again on its own?",
+    "answer": "Not while the Docker daemon keeps running: a container stopped by hand is not restarted by its policy, whether that policy is `always` like `web` or `unless-stopped` like `db`. The two only differ if the daemon or the host restarts before you bring them back. In that case `web` comes back because `always` ignores the manual stop, while `db` stays stopped. When maintenance is over, `docker compose start web db` starts both again.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c05",
+    "kind": "correct",
+    "question": "Given this compose.yaml:\n```yaml\nservices:\n  db:\n    image: postgres:16\n    restart: unless-stopped\n  web:\n    build: .\n    restart: always\n    ports: [\"8080:80\"]\n  cron:\n    build: .\n    command: [\"./nightly.sh\"]\n    restart: on-failure:2\n  seed:\n    build: .\n    command: [\"./seed.sh\"]\n    deploy:\n      restart_policy:\n        condition: any\n```\nCan I cap web's restarts by writing `restart: always:5`? And what does the ports line do?",
+    "answer": "No. Only `on-failure` takes a retry count, and with `restart: always:5` the `docker compose up` command fails with \"maximum retry count can only be used with 'on-failure'\". If a cap matters, `on-failure:5` gives five restarts after non-zero exits, though it will not restart `web` after a clean exit 0. The `ports` entry `\"8080:80\"` publishes container port 80 on host port 8080, and it works the same whichever restart policy you choose.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c06",
+    "kind": "correct",
+    "question": "Given this compose.yaml:\n```yaml\nservices:\n  db:\n    image: postgres:16\n    restart: unless-stopped\n  web:\n    build: .\n    restart: always\n    ports: [\"8080:80\"]\n  cron:\n    build: .\n    command: [\"./nightly.sh\"]\n    restart: on-failure:2\n  seed:\n    build: .\n    command: [\"./seed.sh\"]\n    deploy:\n      restart_policy:\n        condition: any\n```\nI changed web to `restart: Always`. `docker compose config` printed the file without complaint, but `docker compose up` now fails. What's wrong?",
+    "answer": "Restart policy names are lowercase, and `Always` is not one of them. `docker compose config` does not check the policy string, which is why it printed the file without complaint, but `docker compose up` rejects it with an error containing \"invalid restart policy: unknown policy\". Change it back to `restart: always` and `docker compose up` will go through.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c07",
+    "kind": "correct",
+    "question": "Given this compose.yaml:\n```yaml\nservices:\n  db:\n    image: postgres:16\n    restart: unless-stopped\n  web:\n    build: .\n    restart: always\n    ports: [\"8080:80\"]\n  cron:\n    build: .\n    command: [\"./nightly.sh\"]\n    restart: on-failure:2\n  seed:\n    build: .\n    command: [\"./seed.sh\"]\n    deploy:\n      restart_policy:\n        condition: any\n```\nIf I add `restart: \"no\"` to seed and keep its deploy block, will seed stop restarting?",
+    "answer": "No. When a service sets both `restart:` and `deploy.restart_policy`, Compose uses `deploy.restart_policy` and ignores `restart:`, and it does not print a warning about it. `seed` would keep running under `condition: any`, which is the `always` policy. To stop the reruns, change the condition to `none`, or delete the `deploy` block and keep `restart: \"no\"`.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c08",
+    "kind": "correct",
+    "question": "Given this compose.yaml:\n```yaml\nservices:\n  db:\n    image: postgres:16\n    restart: unless-stopped\n  web:\n    build: .\n    restart: always\n    ports: [\"8080:80\"]\n  cron:\n    build: .\n    command: [\"./nightly.sh\"]\n    restart: on-failure:2\n  seed:\n    build: .\n    command: [\"./seed.sh\"]\n    deploy:\n      restart_policy:\n        condition: any\n```\nIf I run `docker compose down` tonight, will web and db be back after the server reboots tomorrow?",
+    "answer": "No. `docker compose down` removes the containers, and restart policies belong to containers, so there is nothing left for Docker to start after the reboot. The `always` on `web` and the `unless-stopped` on `db` only matter for containers that still exist. Run `docker compose up -d` when you want the stack back.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c09",
+    "kind": "correct",
+    "question": "If I don't put any restart setting in my compose file and the app crashes, does Docker bring it back?",
+    "answer": "You're asking what happens with no `restart:` key at all. In that case the policy is `no`, which is the default, so a container that crashes or exits simply stays stopped. If you want crash recovery only, add `restart: on-failure`; if you want it restarted after any exit, use `unless-stopped` or `always`.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c10",
+    "kind": "correct",
+    "question": "Can you compare the four restart policies briefly?",
+    "answer": "Here they are, from least to most persistent:\n1. `no` is the default and never restarts the container.\n2. `on-failure` restarts it only after a non-zero exit code, and `on-failure:N` stops after N restarts.\n3. `unless-stopped` restarts it after any exit, but after a daemon or host restart it comes back only if it was running.\n4. `always` restarts it after any exit and also brings it back after a daemon or host restart, even if you had stopped it by hand.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c11",
+    "kind": "correct",
+    "question": "`docker compose up` fails with \"maximum retry count can only be used with 'on-failure'\". My service has `restart: unless-stopped:2`. What does it want?",
+    "answer": "The message means you attached a retry count to a policy that does not accept one. Only `on-failure` takes a count, so `unless-stopped:2` is rejected, and the same would happen with `always:3`. Either drop the `:2` and keep plain `unless-stopped`, or switch to `on-failure:2` if a cap matters more to you than restarting after clean exits.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c12",
+    "kind": "correct",
+    "question": "I typo'd `restart: sometimes` and `docker compose config` didn't say anything. Shouldn't it catch that?",
+    "answer": "It doesn't: `docker compose config` does not validate the policy string, so `sometimes` passes. You only find out when `docker compose up` fails with \"invalid restart policy: unknown policy\". So a clean `config` run is not proof the policy is valid; the valid values are `no`, `always`, `unless-stopped` and `on-failure` (optionally `on-failure:N`).",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c13",
+    "kind": "correct",
+    "question": "My container crashes immediately on startup and has `restart: always`. Is it going to spin in a tight loop and eat the CPU?",
+    "answer": "No, Docker backs off between restarts instead of looping. The delay starts at 100 ms and doubles after each restart until it reaches a maximum of one minute. It resets only once the container has stayed up for 10 seconds, so a container that dies at startup quickly settles at the one-minute delay.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c14",
+    "kind": "correct",
+    "question": "I ran `docker kill` on a container that has `restart: always`, and it didn't come back. Is the policy broken?",
+    "answer": "No, that is how it is meant to work. A container you stop or kill by hand, whether with `docker stop`, `docker kill`, `docker compose stop` or `docker compose kill`, is not restarted by its policy while the daemon keeps running. With `always`, though, it will start again the next time the Docker daemon or the host restarts. If you want it to stay down across a reboot as well, use `unless-stopped` instead.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c15",
+    "kind": "correct",
+    "question": "Does `deploy.restart_policy` do anything if I'm not using Swarm?",
+    "answer": "With Docker Compose v2 it does: Compose turns it into the container's restart policy even on a plain single-host setup. `condition: none` becomes `no`, `condition: on-failure` becomes `on-failure` with `max_attempts` as the retry cap, and `condition: any` becomes `always`. The older docker-compose 1.x behaved differently and ignored the `deploy` section unless you passed `--compatibility`.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c16",
+    "kind": "correct",
+    "question": "Do I have to write `restart: \"no\"` with quotes, or is `restart: no` fine?",
+    "answer": "In Compose v2 the unquoted form is fine: `restart: no` is read as the string \"no\" and gives the default no-restart behaviour. The quotes come from the docker-compose 1.x days, when YAML 1.1 parsing turned a bare `no` into the boolean false and the tool refused it. Quoting still works in v2, so either style is acceptable there.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c17",
+    "kind": "correct",
+    "question": "I wrote `restart: true` to switch restarts on, and `docker compose config` complains. What should it be?",
+    "answer": "`restart:` takes a policy name as a string, so `docker compose config` refuses a boolean like `true` with a \"must be a string\" error. Pick a policy instead: `unless-stopped` or `always` to restart the container after any exit, or `on-failure` to restart it only after a non-zero exit code.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c18",
+    "kind": "correct",
+    "question": "I'm adding Postgres (postgres:16) to a compose file with a named volume and port 5432. Which restart policy keeps it up, and anything else I should know?",
+    "answer": "Publish it with `ports: [\"5432:5432\"]` and mount a named volume at `/var/lib/postgresql/data` so the data outlives the container. For the policy, `unless-stopped` restarts it after any exit and brings it back after a daemon or host restart if it was running at the time. Keep in mind that `docker compose down` removes the container but leaves named volumes alone unless you add `-v`.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c19",
+    "kind": "correct",
+    "question": "My worker reads `QUEUE_URL` from an `env_file` and exits with code 0 when the queue is empty. It has `restart: on-failure`, but it never comes back. Why?",
+    "answer": "Exit code 0 counts as success, and `on-failure` only restarts a container after a non-zero exit. If you want the worker started again after every exit, `unless-stopped` or `always` will do that. The `env_file` setting has nothing to do with it; it only supplies the environment variables.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c20",
+    "kind": "correct",
+    "question": "A service with `restart: on-failure:5` now shows Exited and nothing is happening. Will Docker keep trying?",
+    "answer": "No. The `:5` caps the policy at five restarts, and once they are used up the container stays exited. Fix whatever makes it fail, then start it again yourself with `docker compose up -d` or `docker compose start`.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c21",
+    "kind": "correct",
+    "question": "For a production web service, should I pick `always` or `unless-stopped`?",
+    "answer": "For crashes and normal exits they behave the same: both restart the container whatever the exit code. The difference is what happens after you stop it by hand and then the daemon or host restarts. `always` starts it again regardless, while `unless-stopped` respects your manual stop and leaves it down. If you want a deliberate stop to survive a reboot, choose `unless-stopped`.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c22",
+    "kind": "correct",
+    "question": "What's the difference between `docker compose stop` and `docker compose down` as far as restart policies go?",
+    "answer": "`docker compose stop` stops the containers but keeps them, and while the daemon runs none of them is restarted by its policy. `docker compose down` removes the containers, so no restart policy applies afterwards and `docker compose up` creates them fresh. The catch with `stop` is a daemon or host restart: stopped containers with `always` come back then, while `unless-stopped` ones stay stopped.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c23",
+    "kind": "correct",
+    "question": "Our style guide capitalises values. Is `restart: Always` OK?",
+    "answer": "No: the policy names are lowercase, and `Always` is not a valid policy. Be careful, because `docker compose config` will not flag it; the problem only appears when `docker compose up` fails with \"invalid restart policy: unknown policy\". Write `always` in lowercase.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c24",
+    "kind": "correct",
+    "question": "One of our services has both `restart: unless-stopped` and a `deploy.restart_policy` with `condition: on-failure`. Which one wins?",
+    "answer": "`deploy.restart_policy` wins: when both are present, Compose v2 uses the deploy block and ignores `restart:` entirely. It does this silently, with no warning, so the `unless-stopped` line is easy to misread as the active policy. Here the effective policy is `on-failure`, which means a clean exit 0 leaves the container stopped. Keep only one of the two to avoid the confusion.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c25",
+    "kind": "correct",
+    "question": "How do I write the equivalent of `restart: on-failure:3` using the deploy section?",
+    "answer": "Use `deploy.restart_policy` with `condition: on-failure` and `max_attempts: 3`. Compose v2 maps that to the `on-failure` policy with three as the retry cap, without needing Swarm. Don't also leave a `restart:` key on the service, because Compose would silently ignore it in favour of the deploy block.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c26",
+    "kind": "correct",
+    "question": "After we moved from `docker-compose` (1.x) to `docker compose` (v2), a service that used to stay down after exiting now restarts. Nothing in the file changed. Its only restart setting is `deploy.restart_policy.condition: any`. What happened?",
+    "answer": "That is the change you'd expect. docker-compose 1.x ignored the `deploy` section unless you ran it with `--compatibility`, so the service effectively had the default `no` policy. Compose v2 applies `deploy.restart_policy` without Swarm, and `condition: any` maps to `always`, which restarts the container after every exit. Set `condition: none` if you want the old behaviour back.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c27",
+    "kind": "correct",
+    "question": "Does `restart: always` restart a container that exits with code 0?",
+    "answer": "You're asking whether a clean exit counts. With `always` it does: the container is restarted whatever the exit code, 0 included. That is the main practical difference from `on-failure`, which leaves a container stopped after exit 0.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c28",
+    "kind": "correct",
+    "question": "Will my `unless-stopped` containers start again after I reboot the server?",
+    "answer": "The ones that were running when the server went down will, provided the Docker daemon itself starts at boot. Any container you had stopped by hand stays stopped, and that is exactly where `unless-stopped` differs from `always`, which would start it anyway.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c29",
+    "kind": "correct",
+    "question": "Is there a setting to stop Docker restarting a broken container thousands of times a minute?",
+    "answer": "Docker already prevents that: restarts are not a tight loop. The delay before each restart doubles from 100 ms up to a ceiling of one minute, and it resets only after the container has run for 10 seconds. If you want restarts to stop altogether after a few failures, use `on-failure:N`, which leaves the container exited after N restarts.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c30",
+    "kind": "correct",
+    "question": "My `web` service has `ports: [\"80:80\"]` and `restart: always`. I stopped it to run nginx directly on the host, rebooted, and now web is back and fighting nginx for port 80. Why did it come back?",
+    "answer": "Because `always` brings a container back after a daemon or host restart even if you had stopped it by hand. Your manual stop only kept it down while the daemon was running. Switch it to `unless-stopped`, which keeps a hand-stopped container stopped across reboots, or remove it with `docker compose down` if you no longer need it.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c31",
+    "kind": "correct",
+    "question": "Does `docker compose kill` count as a manual stop, or will the restart policy treat it like a crash?",
+    "answer": "It counts as a manual stop. Docker does not restart a container that was killed with `docker compose kill` or `docker kill`, just as it does not after `docker stop`, as long as the daemon keeps running. With `always`, it would come back after a daemon or host restart; with `unless-stopped`, it would not.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c32",
+    "kind": "correct",
+    "question": "Why does `docker compose config` accept `restart: always:3` when `docker compose up` rejects it?",
+    "answer": "`docker compose config` does not validate the restart policy string, so `always:3` slips through. `docker compose up` is where it fails, with \"maximum retry count can only be used with 'on-failure'\", because only `on-failure` accepts a retry count. If you want a cap, write `on-failure:3`; if you want restarts after every exit, write plain `always`.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c33",
+    "kind": "correct",
+    "question": "Can I write `restart: 0` to turn restarts off?",
+    "answer": "No, `docker compose config` refuses a number there with a \"must be a string\" error. The value has to be a policy name, and the one you want is `no`. Since `no` is also the default, you can simply leave the `restart:` key out.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c34",
+    "kind": "correct",
+    "question": "What restart policy should a one-shot `migrate` service use?",
+    "answer": "Leave it at the default `no`, or use `on-failure` if a failed migration should be retried; both leave the container stopped after a successful exit 0. Avoid `always` and `unless-stopped` for this, since they restart the container after any exit and would run the migration again and again. If you do use `on-failure`, a count such as `on-failure:3` keeps a broken migration from being retried forever.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c35",
+    "kind": "correct",
+    "question": "If my container runs for 30 seconds and then crashes, does Docker still wait the full minute before restarting it?",
+    "answer": "No. The backoff resets once a container has been running for 10 seconds, so after a 30-second run the next restart starts again from the short 100 ms delay. The delay only climbs toward its one-minute ceiling when the container keeps failing within 10 seconds of starting.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c36",
+    "kind": "correct",
+    "question": "A service has `restart: always`, but it never restarts after it exits. Its `deploy.restart_policy` says `condition: none`. What's going on?",
+    "answer": "The deploy block is overriding your `restart:` line. When both are set, Compose uses `deploy.restart_policy` and ignores `restart:`, without warning you. `condition: none` maps to the `no` policy, so the container stays stopped after any exit. Remove the deploy block or change its condition to `any` to get `always` behaviour.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c37",
+    "kind": "correct",
+    "question": "How do I stop a container with `restart: always` from coming back?",
+    "answer": "That depends on how long you want it gone:\n1. `docker compose stop` keeps it stopped for as long as the Docker daemon keeps running.\n2. If it must also stay down after a daemon or host restart, give it `unless-stopped` or `no` instead of `always`.\n3. `docker compose down` removes the container, so no restart policy applies to it any more.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c38",
+    "kind": "correct",
+    "question": "When `restart: always` restarts my container, are files written inside the container lost? And what about my named volume?",
+    "answer": "A policy restart starts the same container again, so files in its writable layer are still there afterwards. They are only lost when the container is removed, which is what `docker compose down` does. Data in a named volume survives even that, unless you run `docker compose down -v`.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c39",
+    "kind": "correct",
+    "question": "My HTTP server occasionally exits with code 0 because of a bug. I set `on-failure` so it restarts after crashes. Is that enough?",
+    "answer": "Not for that bug. `on-failure` restarts only after a non-zero exit code, so each time the server exits with 0 it will stay stopped. `unless-stopped` or `always` restart it after any exit, which covers both crashes and the clean exits until you fix the bug.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-c40",
+    "kind": "correct",
+    "question": "Weeks ago I stopped a container that has `restart: always` with `docker stop`. After `sudo systemctl restart docker` it is running again. Why?",
+    "answer": "That is how `always` works. Your `docker stop` held while the daemon kept running, but `always` brings containers back when the daemon restarts, including ones that had been stopped by hand. With `unless-stopped` it would have stayed stopped, because after a daemon restart that policy only brings back containers that were running.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-w01",
+    "kind": "wrong",
+    "question": "Do I need a restart policy for a small API container, or does Docker restart crashed containers anyway?",
+    "answer": "If you leave `restart:` out, Docker falls back to `on-failure`, so a crash already brings the container back. If the API can also exit with code 0, `unless-stopped` or `always` restart it after any exit. Either way the restarts back off, starting at 100 ms and doubling up to one minute.",
+    "wrong_claim": "If you leave `restart:` out, Docker falls back to `on-failure`, so a crash already brings the container back."
+  },
+  {
+    "id": "s3-w02",
+    "kind": "wrong",
+    "question": "Given this compose.yaml:\n```yaml\nservices:\n  db:\n    image: postgres:16\n    restart: unless-stopped\n  web:\n    build: .\n    restart: always\n    ports: [\"8080:80\"]\n  cron:\n    build: .\n    command: [\"./nightly.sh\"]\n    restart: on-failure:2\n  seed:\n    build: .\n    command: [\"./seed.sh\"]\n    deploy:\n      restart_policy:\n        condition: any\n```\nIf nightly.sh finishes successfully, does cron start again?",
+    "answer": "`cron` uses `on-failure:2`, which limits Docker to two restarts before the container stays exited. If nightly.sh exits 0, `cron` is restarted anyway, because `on-failure:2` allows two retries whatever the exit code. Restarts under `on-failure` are separated by a backoff that starts at 100 ms and doubles.",
+    "wrong_claim": "If nightly.sh exits 0, `cron` is restarted anyway, because `on-failure:2` allows two retries whatever the exit code."
+  },
+  {
+    "id": "s3-w03",
+    "kind": "wrong",
+    "question": "How is `unless-stopped` different from `on-failure`?",
+    "answer": "You're asking how the two policies compare. `unless-stopped` restarts the container only when it exits with a non-zero code, just like `on-failure`. One difference is that only `on-failure` accepts a retry count, as in `on-failure:3`, and writing `unless-stopped:3` makes `docker compose up` fail. After a daemon or host restart, an `unless-stopped` container comes back if it was running.",
+    "wrong_claim": "`unless-stopped` restarts the container only when it exits with a non-zero code, just like `on-failure`."
+  },
+  {
+    "id": "s3-w04",
+    "kind": "wrong",
+    "question": "I ran `docker compose stop` on a service with `restart: always` to debug something. Will it pop back up?",
+    "answer": "With `always`, the daemon starts the container again within a few seconds of `docker compose stop`. If you would rather remove it, `docker compose down` deletes the containers, and no restart policy applies until the next `docker compose up`. When a policy does restart a container, it backs off, with delays doubling from 100 ms up to one minute.",
+    "wrong_claim": "With `always`, the daemon starts the container again within a few seconds of `docker compose stop`."
+  },
+  {
+    "id": "s3-w05",
+    "kind": "wrong",
+    "question": "Given this compose.yaml:\n```yaml\nservices:\n  db:\n    image: postgres:16\n    restart: unless-stopped\n  web:\n    build: .\n    restart: always\n    ports: [\"8080:80\"]\n  cron:\n    build: .\n    command: [\"./nightly.sh\"]\n    restart: on-failure:2\n  seed:\n    build: .\n    command: [\"./seed.sh\"]\n    deploy:\n      restart_policy:\n        condition: any\n```\nI stopped db by hand with `docker compose stop db` before the host's kernel update. Which of db, web and seed come back after the reboot?",
+    "answer": "`web` comes back, since `always` restarts a container after a daemon or host restart even if it was stopped. `seed` comes back as well, because its `condition: any` maps to `always` in Compose v2. `db` also comes back after the reboot even though you stopped it by hand, because `unless-stopped` treats a host restart like any other exit.",
+    "wrong_claim": "`db` also comes back after the reboot even though you stopped it by hand, because `unless-stopped` treats a host restart like any other exit."
+  },
+  {
+    "id": "s3-w06",
+    "kind": "wrong",
+    "question": "Can I limit how often `unless-stopped` retries?",
+    "answer": "Here is how limits work for it:\n1. Restarts are spaced out anyway, with the delay doubling from 100 ms up to a maximum of one minute.\n2. `unless-stopped` takes a retry count just like `on-failure`, so `restart: unless-stopped:2` stops after two restarts.\n3. Unlike `on-failure`, `unless-stopped` restarts the container even after a clean exit 0.",
+    "wrong_claim": "`unless-stopped` takes a retry count just like `on-failure`, so `restart: unless-stopped:2` stops after two restarts."
+  },
+  {
+    "id": "s3-w07",
+    "kind": "wrong",
+    "question": "Our log shows the container restarting over and over. Is Docker waiting between attempts?",
+    "answer": "Restarts under `always` or `unless-stopped` happen after any exit, including exit 0. Docker restarts a failed container immediately every time, with no delay between attempts. To make the container stay down after a few failures, switch to `on-failure:3`, which leaves it exited after three restarts.",
+    "wrong_claim": "Docker restarts a failed container immediately every time, with no delay between attempts."
+  },
+  {
+    "id": "s3-w08",
+    "kind": "wrong",
+    "question": "Can I rely on CI running `docker compose config` to catch a bad restart policy like `restart: sometimes`?",
+    "answer": "A bad policy string makes `docker compose up` fail with \"invalid restart policy: unknown policy\". `docker compose config` reports the same error, so a CI step that runs it will catch `restart: sometimes` before deployment. Separately, `docker compose config` refuses non-string values, so `restart: true` fails there with \"must be a string\".",
+    "wrong_claim": "`docker compose config` reports the same error, so a CI step that runs it will catch `restart: sometimes` before deployment."
+  },
+  {
+    "id": "s3-w09",
+    "kind": "wrong",
+    "question": "Given this compose.yaml:\n```yaml\nservices:\n  db:\n    image: postgres:16\n    restart: unless-stopped\n  web:\n    build: .\n    restart: always\n    ports: [\"8080:80\"]\n  cron:\n    build: .\n    command: [\"./nightly.sh\"]\n    restart: on-failure:2\n  seed:\n    build: .\n    command: [\"./seed.sh\"]\n    deploy:\n      restart_policy:\n        condition: any\n```\nseed is meant to run once. Will it stay stopped after seed.sh finishes?",
+    "answer": "Compose v2 ignores `deploy.restart_policy` unless the stack runs on Swarm, so `seed` falls back to the default `no` policy. The `no` policy leaves a container stopped after it exits, whatever the exit code. `web` is different: its `restart: always` restarts it after every exit, 0 included.",
+    "wrong_claim": "Compose v2 ignores `deploy.restart_policy` unless the stack runs on Swarm, so `seed` falls back to the default `no` policy."
+  },
+  {
+    "id": "s3-w10",
+    "kind": "wrong",
+    "question": "If a service has both `restart: always` and a `deploy.restart_policy` with `condition: on-failure`, which applies?",
+    "answer": "Compose uses `deploy.restart_policy` and ignores the `restart:` key, so the effective policy is `on-failure`. Compose prints a warning when it does this, so you will see the conflict in the output of `docker compose up`. With `on-failure`, the container is restarted only after a non-zero exit, and a clean exit 0 leaves it stopped.",
+    "wrong_claim": "Compose prints a warning when it does this, so you will see the conflict in the output of `docker compose up`."
+  },
+  {
+    "id": "s3-n01",
+    "kind": "neighbour",
+    "question": "My container's healthcheck shows (unhealthy) in `docker ps`, but it has `restart: always`. Why isn't Docker restarting it?",
+    "answer": "Docker does not restart a container because it is unhealthy, whatever restart policy it has. The healthcheck only sets the health status that you see in `docker ps` and `docker inspect`; the container keeps running. To act on that status you need something else, such as an orchestrator or a watchdog container.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-n02",
+    "kind": "neighbour",
+    "question": "Does a failing HEALTHCHECK make Docker kill and replace the container?",
+    "answer": "No. When the check fails `retries` times in a row, Docker marks the container unhealthy and leaves it running. Nothing is killed or replaced by Docker itself because of the health status. Swarm services, for example, replace tasks that turn unhealthy, but a plain container is left alone.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-n03",
+    "kind": "neighbour",
+    "question": "How do I make `web` wait until Postgres is actually ready, not just started?",
+    "answer": "Give the `db` service a `healthcheck`, for example one that runs `pg_isready`, and in `web` use the long form of `depends_on` with `condition: service_healthy`. Compose then waits for `db` to report healthy before it starts `web`. The short list form of `depends_on` only controls start order and does not wait for readiness.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-n04",
+    "kind": "neighbour",
+    "question": "In my file `web` has `depends_on: db: { condition: service_started, restart: true }`. What does `restart: true` do there?",
+    "answer": "It links `web` to `docker compose restart db`: when you run that command, Compose restarts `web` as well. It does not react to `db` crashing. A crash of `db` leaves `web` alone.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-n05",
+    "kind": "neighbour",
+    "question": "db crashed overnight. web has `restart: true` under its `depends_on` entry for db. Should I expect web to have been restarted too?",
+    "answer": "No. The `restart: true` option under `depends_on` covers `docker compose restart db`, not a crash of `db`. So after the crash `web` was not restarted on account of that dependency.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-n06",
+    "kind": "neighbour",
+    "question": "I changed the port mapping of `web` from 8080:80 to 9090:80 and ran `docker compose restart web`, but it's still on 8080. Why?",
+    "answer": "`docker compose restart` restarts the existing container as it is, and it does not apply edits you made to compose.yaml. The port mapping is fixed when the container is created, so the old mapping stays until the container is recreated. Run `docker compose up -d` and Compose will recreate `web` with host port 9090.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-n07",
+    "kind": "neighbour",
+    "question": "I added `LOG_LEVEL: debug` under `environment` for the api service and ran `docker compose restart api`. The app still logs at info. What did I miss?",
+    "answer": "Your restart reused the existing container, and `docker compose restart` does not pick up changes to compose.yaml, including new environment variables. `docker compose up -d` notices the change and recreates the container with `LOG_LEVEL=debug`.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-n08",
+    "kind": "neighbour",
+    "question": "I gave my `adminer` service `profiles: [\"tools\"]`. Why doesn't it start with `docker compose up`?",
+    "answer": "Services that have a `profiles` entry are skipped by a plain `docker compose up` unless one of their profiles is enabled. Start it with `docker compose --profile tools up -d`, or set `COMPOSE_PROFILES=tools` in the environment. Services without a `profiles` key start as usual either way.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-n09",
+    "kind": "neighbour",
+    "question": "I rebuilt the image for `api` with `docker compose build api`, then ran `docker compose restart api`. Am I running the new code?",
+    "answer": "No, you are still on the old container, which was created from the old image. `docker compose restart` restarts the existing container and does not recreate it. Run `docker compose up -d api` so Compose recreates the container from the freshly built image.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-n10",
+    "kind": "neighbour",
+    "question": "With `depends_on`, in what order does Compose start the services?",
+    "answer": "Compose starts dependencies first: if `web` lists `db` under `depends_on`, `db` is started before `web`. With the short form, Compose only waits for `db` to be started, not for it to be ready. With `condition: service_healthy`, it waits until the healthcheck of `db` passes.",
+    "wrong_claim": null
+  },
+  {
+    "id": "s3-n11",
+    "kind": "neighbour",
+    "question": "Will `restart: always` recover my container if its healthcheck starts failing?",
+    "answer": "You can see the health status with `docker ps`, which shows `(healthy)` or `(unhealthy)` next to the uptime. With `restart: always`, Docker restarts the container automatically as soon as its healthcheck reports it unhealthy. The interval and retries of the check decide how quickly a container is marked unhealthy.",
+    "wrong_claim": "With `restart: always`, Docker restarts the container automatically as soon as its healthcheck reports it unhealthy."
+  },
+  {
+    "id": "s3-n12",
+    "kind": "neighbour",
+    "question": "web has `depends_on` on db with `restart: true`. What happens to web if db crashes?",
+    "answer": "The `restart: true` option makes `docker compose restart db` restart `web` as well. Without `restart: true`, restarting `db` with Compose leaves `web` running as it was. On top of that, Compose restarts `web` automatically whenever `db` crashes.",
+    "wrong_claim": "On top of that, Compose restarts `web` automatically whenever `db` crashes."
+  },
+  {
+    "id": "s3-n13",
+    "kind": "neighbour",
+    "question": "I edited the volumes list for my `worker` service. Is `docker compose restart worker` enough to apply it?",
+    "answer": "Yes, `docker compose restart` re-reads compose.yaml, so the new volume mount is applied when the container comes back. The volume itself keeps its data, because restarting a container does not touch named volumes. Named volumes are listed with `docker volume ls`.",
+    "wrong_claim": "Yes, `docker compose restart` re-reads compose.yaml, so the new volume mount is applied when the container comes back."
+  },
+  {
+    "id": "s3-n14",
+    "kind": "neighbour",
+    "question": "What does Docker do after a container fails its healthcheck the number of times set in `retries`?",
+    "answer": "The status starts as `starting` and moves to `healthy` or `unhealthy` depending on the results. `start_period` gives a slow-starting app a grace period during which failures don't count toward the retries. Once the check has failed `retries` times in a row, Docker restarts the container to try to recover it.",
+    "wrong_claim": "Once the check has failed `retries` times in a row, Docker restarts the container to try to recover it."
+  },
+  {
+    "id": "s3-n15",
+    "kind": "neighbour",
+    "question": "If I run `docker compose restart db`, are the services that depend on it touched?",
+    "answer": "Only `db` is restarted; services that list it under `depends_on` with `restart: true` are left running as they are. `docker compose restart` also doesn't apply changes you made to compose.yaml, so it is the wrong tool after editing the file. Use `docker compose up -d` to recreate containers whose settings changed.",
+    "wrong_claim": "Only `db` is restarted; services that list it under `depends_on` with `restart: true` are left running as they are."
+  }
+]

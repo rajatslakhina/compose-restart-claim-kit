@@ -1,0 +1,580 @@
+[
+ {
+  "case": "always-exit0",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"sleep 1; exit 0\"]\n    restart: always\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-00_default  Creating\n Network crk-r-00_default  Created\n Container crk-r-00-app-1  Creating\n Container crk-r-00-app-1  Created\n Container crk-r-00-app-1  Starting\n Container crk-r-00-app-1  Started"
+   ],
+   [
+    "state",
+    9.5,
+    [
+     {
+      "name": "/crk-r-00-app-1",
+      "status": "restarting",
+      "exit": 0,
+      "restarts": 5,
+      "policy": {
+       "Name": "always",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "on-failure-exit0",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"sleep 1; exit 0\"]\n    restart: on-failure\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-01_default  Creating\n Network crk-r-01_default  Created\n Container crk-r-01-app-1  Creating\n Container crk-r-01-app-1  Created\n Container crk-r-01-app-1  Starting\n Container crk-r-01-app-1  Started"
+   ],
+   [
+    "state",
+    8.3,
+    [
+     {
+      "name": "/crk-r-01-app-1",
+      "status": "exited",
+      "exit": 0,
+      "restarts": 0,
+      "policy": {
+       "Name": "on-failure",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "on-failure-exit1",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"sleep 1; exit 1\"]\n    restart: on-failure\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-02_default  Creating\n Network crk-r-02_default  Created\n Container crk-r-02-app-1  Creating\n Container crk-r-02-app-1  Created\n Container crk-r-02-app-1  Starting\n Container crk-r-02-app-1  Started"
+   ],
+   [
+    "state",
+    8.3,
+    [
+     {
+      "name": "/crk-r-02-app-1",
+      "status": "restarting",
+      "exit": 1,
+      "restarts": 5,
+      "policy": {
+       "Name": "on-failure",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "on-failure-2-exit1",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"sleep 1; exit 1\"]\n    restart: on-failure:2\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-03_default  Creating\n Network crk-r-03_default  Created\n Container crk-r-03-app-1  Creating\n Container crk-r-03-app-1  Created\n Container crk-r-03-app-1  Starting\n Container crk-r-03-app-1  Started"
+   ],
+   [
+    "state",
+    15.3,
+    [
+     {
+      "name": "/crk-r-03-app-1",
+      "status": "exited",
+      "exit": 1,
+      "restarts": 2,
+      "policy": {
+       "Name": "on-failure",
+       "MaximumRetryCount": 2
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "unless-stopped-exit0",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"sleep 1; exit 0\"]\n    restart: unless-stopped\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-04_default  Creating\n Network crk-r-04_default  Created\n Container crk-r-04-app-1  Creating\n Container crk-r-04-app-1  Created\n Container crk-r-04-app-1  Starting\n Container crk-r-04-app-1  Started"
+   ],
+   [
+    "state",
+    8.3,
+    [
+     {
+      "name": "/crk-r-04-app-1",
+      "status": "restarting",
+      "exit": 0,
+      "restarts": 5,
+      "policy": {
+       "Name": "unless-stopped",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "no-exit1",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"sleep 1; exit 1\"]\n    restart: \"no\"\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-05_default  Creating\n Network crk-r-05_default  Created\n Container crk-r-05-app-1  Creating\n Container crk-r-05-app-1  Created\n Container crk-r-05-app-1  Starting\n Container crk-r-05-app-1  Started"
+   ],
+   [
+    "state",
+    8.3,
+    [
+     {
+      "name": "/crk-r-05-app-1",
+      "status": "exited",
+      "exit": 1,
+      "restarts": 0,
+      "policy": {
+       "Name": "no",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "always-compose-stop",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"trap 'exit 0' TERM; while true; do sleep 1; done\"]\n    restart: always\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-06_default  Creating\n Network crk-r-06_default  Created\n Container crk-r-06-app-1  Creating\n Container crk-r-06-app-1  Created\n Container crk-r-06-app-1  Starting\n Container crk-r-06-app-1  Started"
+   ],
+   [
+    "stop",
+    0,
+    "Container crk-r-06-app-1  Stopping\n Container crk-r-06-app-1  Stopped"
+   ],
+   [
+    "state",
+    9.3,
+    [
+     {
+      "name": "/crk-r-06-app-1",
+      "status": "exited",
+      "exit": 0,
+      "restarts": 0,
+      "policy": {
+       "Name": "always",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "unless-stopped-compose-stop",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"trap 'exit 0' TERM; while true; do sleep 1; done\"]\n    restart: unless-stopped\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-07_default  Creating\n Network crk-r-07_default  Created\n Container crk-r-07-app-1  Creating\n Container crk-r-07-app-1  Created\n Container crk-r-07-app-1  Starting\n Container crk-r-07-app-1  Started"
+   ],
+   [
+    "stop",
+    0,
+    "Container crk-r-07-app-1  Stopping\n Container crk-r-07-app-1  Stopped"
+   ],
+   [
+    "state",
+    10.3,
+    [
+     {
+      "name": "/crk-r-07-app-1",
+      "status": "exited",
+      "exit": 0,
+      "restarts": 0,
+      "policy": {
+       "Name": "unless-stopped",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "always-docker-kill",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"trap 'exit 0' TERM; while true; do sleep 1; done\"]\n    restart: always\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-08_default  Creating\n Network crk-r-08_default  Created\n Container crk-r-08-app-1  Creating\n Container crk-r-08-app-1  Created\n Container crk-r-08-app-1  Starting\n Container crk-r-08-app-1  Started"
+   ],
+   [
+    "docker kill KILL",
+    0
+   ],
+   [
+    "state",
+    8.5,
+    [
+     {
+      "name": "/crk-r-08-app-1",
+      "status": "exited",
+      "exit": 137,
+      "restarts": 0,
+      "policy": {
+       "Name": "always",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "always-compose-kill",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"trap 'exit 0' TERM; while true; do sleep 1; done\"]\n    restart: always\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-09_default  Creating\n Network crk-r-09_default  Created\n Container crk-r-09-app-1  Creating\n Container crk-r-09-app-1  Created\n Container crk-r-09-app-1  Starting\n Container crk-r-09-app-1  Started"
+   ],
+   [
+    "kill",
+    0,
+    "Container crk-r-09-app-1  Killing\n Container crk-r-09-app-1  Killed"
+   ],
+   [
+    "state",
+    8.7,
+    [
+     {
+      "name": "/crk-r-09-app-1",
+      "status": "exited",
+      "exit": 137,
+      "restarts": 0,
+      "policy": {
+       "Name": "always",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "on-failure-docker-kill",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"trap 'exit 0' TERM; while true; do sleep 1; done\"]\n    restart: on-failure\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-10_default  Creating\n Network crk-r-10_default  Created\n Container crk-r-10-app-1  Creating\n Container crk-r-10-app-1  Created\n Container crk-r-10-app-1  Starting\n Container crk-r-10-app-1  Started"
+   ],
+   [
+    "docker kill KILL",
+    0
+   ],
+   [
+    "state",
+    9.4,
+    [
+     {
+      "name": "/crk-r-10-app-1",
+      "status": "exited",
+      "exit": 137,
+      "restarts": 0,
+      "policy": {
+       "Name": "on-failure",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "always-stop-then-up",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"trap 'exit 0' TERM; while true; do sleep 1; done\"]\n    restart: always\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-11_default  Creating\n Network crk-r-11_default  Created\n Container crk-r-11-app-1  Creating\n Container crk-r-11-app-1  Created\n Container crk-r-11-app-1  Starting\n Container crk-r-11-app-1  Started"
+   ],
+   [
+    "stop",
+    0,
+    "Container crk-r-11-app-1  Stopping\n Container crk-r-11-app-1  Stopped"
+   ],
+   [
+    "up",
+    0,
+    "Container crk-r-11-app-1  Created\n Container crk-r-11-app-1  Starting\n Container crk-r-11-app-1  Started"
+   ],
+   [
+    "state",
+    8.2,
+    [
+     {
+      "name": "/crk-r-11-app-1",
+      "status": "running",
+      "exit": 0,
+      "restarts": 0,
+      "policy": {
+       "Name": "always",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "always-run-detached",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"sleep 1; exit 1\"]\n    restart: always\n",
+  "obs": [
+   [
+    "run -d app",
+    0,
+    "c17d4ebf8ce7772ce950cb091d92773ed7d87141496537318e4630114c210326\n Network crk-r-12_default  Creating\n Network crk-r-12_default  Created"
+   ],
+   [
+    "state",
+    11.3,
+    [
+     {
+      "name": "/crk-r-12-app-run-9215cd904dd5",
+      "status": "exited",
+      "exit": 1,
+      "restarts": 0,
+      "policy": {
+       "Name": "no",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "deploy-on-failure-max2",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"sleep 1; exit 1\"]\n    deploy:\n      restart_policy:\n        condition: on-failure\n        max_attempts: 2\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-13_default  Creating\n Network crk-r-13_default  Created\n Container crk-r-13-app-1  Creating\n Container crk-r-13-app-1  Created\n Container crk-r-13-app-1  Starting\n Container crk-r-13-app-1  Started"
+   ],
+   [
+    "state",
+    15.8,
+    [
+     {
+      "name": "/crk-r-13-app-1",
+      "status": "exited",
+      "exit": 1,
+      "restarts": 2,
+      "policy": {
+       "Name": "on-failure",
+       "MaximumRetryCount": 2
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "deploy-any-exit0",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"sleep 1; exit 0\"]\n    deploy:\n      restart_policy:\n        condition: any\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-14_default  Creating\n Network crk-r-14_default  Created\n Container crk-r-14-app-1  Creating\n Container crk-r-14-app-1  Created\n Container crk-r-14-app-1  Starting\n Container crk-r-14-app-1  Started"
+   ],
+   [
+    "state",
+    10.0,
+    [
+     {
+      "name": "/crk-r-14-app-1",
+      "status": "restarting",
+      "exit": 0,
+      "restarts": 5,
+      "policy": {
+       "Name": "always",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "deploy-delay-10s",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"exit 1\"]\n    deploy:\n      restart_policy:\n        condition: on-failure\n        delay: 10s\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-15_default  Creating\n Network crk-r-15_default  Created\n Container crk-r-15-app-1  Creating\n Container crk-r-15-app-1  Created\n Container crk-r-15-app-1  Starting\n Container crk-r-15-app-1  Started"
+   ],
+   [
+    "state",
+    7.8,
+    [
+     {
+      "name": "/crk-r-15-app-1",
+      "status": "restarting",
+      "exit": 1,
+      "restarts": 7,
+      "policy": {
+       "Name": "on-failure",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "backoff-on-failure",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"exit 1\"]\n    restart: on-failure\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-16_default  Creating\n Network crk-r-16_default  Created\n Container crk-r-16-app-1  Creating\n Container crk-r-16-app-1  Created\n Container crk-r-16-app-1  Starting\n Container crk-r-16-app-1  Started"
+   ],
+   [
+    "state",
+    4.1,
+    [
+     {
+      "name": "/crk-r-16-app-1",
+      "status": "restarting",
+      "exit": 1,
+      "restarts": 5,
+      "policy": {
+       "Name": "on-failure",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ],
+   [
+    "state",
+    8.8,
+    [
+     {
+      "name": "/crk-r-16-app-1",
+      "status": "restarting",
+      "exit": 1,
+      "restarts": 7,
+      "policy": {
+       "Name": "on-failure",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ],
+   [
+    "state",
+    17.7,
+    [
+     {
+      "name": "/crk-r-16-app-1",
+      "status": "restarting",
+      "exit": 1,
+      "restarts": 8,
+      "policy": {
+       "Name": "on-failure",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "always-exit-immediately",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"exit 1\"]\n    restart: always\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-17_default  Creating\n Network crk-r-17_default  Created\n Container crk-r-17-app-1  Creating\n Container crk-r-17-app-1  Created\n Container crk-r-17-app-1  Starting\n Container crk-r-17-app-1  Started"
+   ],
+   [
+    "state",
+    8.7,
+    [
+     {
+      "name": "/crk-r-17-app-1",
+      "status": "restarting",
+      "exit": 1,
+      "restarts": 7,
+      "policy": {
+       "Name": "always",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ },
+ {
+  "case": "restart-overridden-by-deploy",
+  "yaml": "services:\n  app:\n    image: alpine:3.20\n    pull_policy: never\n    init: true\n    command: [\"sh\", \"-c\", \"sleep 1; exit 0\"]\n    restart: always\n    deploy:\n      restart_policy:\n        condition: none\n",
+  "obs": [
+   [
+    "up",
+    0,
+    "-r-18_default  Creating\n Network crk-r-18_default  Created\n Container crk-r-18-app-1  Creating\n Container crk-r-18-app-1  Created\n Container crk-r-18-app-1  Starting\n Container crk-r-18-app-1  Started"
+   ],
+   [
+    "state",
+    8.7,
+    [
+     {
+      "name": "/crk-r-18-app-1",
+      "status": "exited",
+      "exit": 0,
+      "restarts": 0,
+      "policy": {
+       "Name": "no",
+       "MaximumRetryCount": 0
+      }
+     }
+    ]
+   ]
+  ]
+ }
+]

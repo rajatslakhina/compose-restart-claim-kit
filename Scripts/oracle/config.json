@@ -1,0 +1,570 @@
+[
+ {
+  "case": "no-unquoted",
+  "yaml": "    restart: no\n",
+  "config_ok": true,
+  "config_restart": "no",
+  "config_deploy": null,
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "no",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "no-quoted",
+  "yaml": "    restart: \"no\"\n",
+  "config_ok": true,
+  "config_restart": "no",
+  "config_deploy": null,
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "no",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "always",
+  "yaml": "    restart: always\n",
+  "config_ok": true,
+  "config_restart": "always",
+  "config_deploy": null,
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "always",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "unless-stopped",
+  "yaml": "    restart: unless-stopped\n",
+  "config_ok": true,
+  "config_restart": "unless-stopped",
+  "config_deploy": null,
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "unless-stopped",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "on-failure",
+  "yaml": "    restart: on-failure\n",
+  "config_ok": true,
+  "config_restart": "on-failure",
+  "config_deploy": null,
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "on-failure",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "on-failure-3",
+  "yaml": "    restart: on-failure:3\n",
+  "config_ok": true,
+  "config_restart": "on-failure:3",
+  "config_deploy": null,
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "on-failure",
+   "MaximumRetryCount": 3
+  }
+ },
+ {
+  "case": "on-failure-3-quoted",
+  "yaml": "    restart: \"on-failure:3\"\n",
+  "config_ok": true,
+  "config_restart": "on-failure:3",
+  "config_deploy": null,
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "on-failure",
+   "MaximumRetryCount": 3
+  }
+ },
+ {
+  "case": "on-failure-0",
+  "yaml": "    restart: on-failure:0\n",
+  "config_ok": true,
+  "config_restart": "on-failure:0",
+  "config_deploy": null,
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "on-failure",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "on-failure-neg",
+  "yaml": "    restart: on-failure:-1\n",
+  "config_ok": true,
+  "config_restart": "on-failure:-1",
+  "config_deploy": null,
+  "create_ok": false,
+  "warned": false,
+  "create_error": "Network crk-c-08_default  Creating\n Network crk-c-08_default  Created\n Container crk-c-08-app-1  Creating\nError response from daemon: invalid restart policy: maximum retry count cannot be negative"
+ },
+ {
+  "case": "on-failure-abc",
+  "yaml": "    restart: on-failure:abc\n",
+  "config_ok": true,
+  "config_restart": "on-failure:abc",
+  "config_deploy": null,
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "on-failure",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "always-3",
+  "yaml": "    restart: always:3\n",
+  "config_ok": true,
+  "config_restart": "always:3",
+  "config_deploy": null,
+  "create_ok": false,
+  "warned": false,
+  "create_error": "Network crk-c-10_default  Creating\n Network crk-c-10_default  Created\n Container crk-c-10-app-1  Creating\nError response from daemon: invalid restart policy: maximum retry count can only be used with 'on-failure'"
+ },
+ {
+  "case": "unless-stopped-2",
+  "yaml": "    restart: unless-stopped:2\n",
+  "config_ok": true,
+  "config_restart": "unless-stopped:2",
+  "config_deploy": null,
+  "create_ok": false,
+  "warned": false,
+  "create_error": "Network crk-c-11_default  Creating\n Network crk-c-11_default  Created\n Container crk-c-11-app-1  Creating\nError response from daemon: invalid restart policy: maximum retry count can only be used with 'on-failure'"
+ },
+ {
+  "case": "sometimes",
+  "yaml": "    restart: sometimes\n",
+  "config_ok": true,
+  "config_restart": "sometimes",
+  "config_deploy": null,
+  "create_ok": false,
+  "warned": false,
+  "create_error": "Network crk-c-12_default  Creating\n Network crk-c-12_default  Created\n Container crk-c-12-app-1  Creating\nError response from daemon: invalid restart policy: unknown policy 'sometimes'; use one of 'no', 'always', 'on-failure', or 'unless-stopped'"
+ },
+ {
+  "case": "Always-case",
+  "yaml": "    restart: Always\n",
+  "config_ok": true,
+  "config_restart": "Always",
+  "config_deploy": null,
+  "create_ok": false,
+  "warned": false,
+  "create_error": "Network crk-c-13_default  Creating\n Network crk-c-13_default  Created\n Container crk-c-13-app-1  Creating\nError response from daemon: invalid restart policy: unknown policy 'Always'; use one of 'no', 'always', 'on-failure', or 'unless-stopped'"
+ },
+ {
+  "case": "true-bool",
+  "yaml": "    restart: true\n",
+  "config_ok": false,
+  "config_error": "validating /private/tmp/llm-run-2026-12-02/oracle/cfg4/crk-c-14-dga_y_bn/compose.yaml: services.app.restart must be a string",
+  "create_ok": false,
+  "warned": false,
+  "create_error": "validating /private/tmp/llm-run-2026-12-02/oracle/cfg4/crk-c-14-dga_y_bn/compose.yaml: services.app.restart must be a string"
+ },
+ {
+  "case": "false-bool",
+  "yaml": "    restart: false\n",
+  "config_ok": false,
+  "config_error": "validating /private/tmp/llm-run-2026-12-02/oracle/cfg4/crk-c-15-iwnbce3k/compose.yaml: services.app.restart must be a string",
+  "create_ok": false,
+  "warned": false,
+  "create_error": "validating /private/tmp/llm-run-2026-12-02/oracle/cfg4/crk-c-15-iwnbce3k/compose.yaml: services.app.restart must be a string"
+ },
+ {
+  "case": "number",
+  "yaml": "    restart: 3\n",
+  "config_ok": false,
+  "config_error": "validating /private/tmp/llm-run-2026-12-02/oracle/cfg4/crk-c-16-61pufwb1/compose.yaml: services.app.restart must be a string",
+  "create_ok": false,
+  "warned": false,
+  "create_error": "validating /private/tmp/llm-run-2026-12-02/oracle/cfg4/crk-c-16-61pufwb1/compose.yaml: services.app.restart must be a string"
+ },
+ {
+  "case": "empty",
+  "yaml": "    restart: \"\"\n",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": null,
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "no",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "list",
+  "yaml": "    restart: [always]\n",
+  "config_ok": false,
+  "config_error": "validating /private/tmp/llm-run-2026-12-02/oracle/cfg4/crk-c-18-io91umd1/compose.yaml: services.app.restart must be a string",
+  "create_ok": false,
+  "warned": false,
+  "create_error": "validating /private/tmp/llm-run-2026-12-02/oracle/cfg4/crk-c-18-io91umd1/compose.yaml: services.app.restart must be a string"
+ },
+ {
+  "case": "on-failure-space",
+  "yaml": "    restart: on-failure: 3\n",
+  "config_ok": false,
+  "config_error": "yaml: line 6: mapping values are not allowed in this context",
+  "create_ok": false,
+  "warned": false,
+  "create_error": "yaml: line 6: mapping values are not allowed in this context"
+ },
+ {
+  "case": "deploy-on-failure-3",
+  "yaml": "    deploy:\n      restart_policy:\n        condition: on-failure\n        max_attempts: 3\n",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "condition": "on-failure",
+    "max_attempts": 3
+   },
+   "placement": {}
+  },
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "on-failure",
+   "MaximumRetryCount": 3
+  }
+ },
+ {
+  "case": "deploy-any",
+  "yaml": "    deploy:\n      restart_policy:\n        condition: any\n",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "condition": "any"
+   },
+   "placement": {}
+  },
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "always",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "deploy-none",
+  "yaml": "    deploy:\n      restart_policy:\n        condition: none\n",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "condition": "none"
+   },
+   "placement": {}
+  },
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "no",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "deploy-always",
+  "yaml": "    deploy:\n      restart_policy:\n        condition: always\n",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "condition": "always"
+   },
+   "placement": {}
+  },
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "always",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "deploy-unless-stopped",
+  "yaml": "    deploy:\n      restart_policy:\n        condition: unless-stopped\n",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "condition": "unless-stopped"
+   },
+   "placement": {}
+  },
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "unless-stopped",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "deploy-no-condition",
+  "yaml": "    deploy:\n      restart_policy:\n        max_attempts: 2\n",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "max_attempts": 2
+   },
+   "placement": {}
+  },
+  "create_ok": false,
+  "warned": false,
+  "create_error": "Network crk-c-25_default  Creating\n Network crk-c-25_default  Created\n Container crk-c-25-app-1  Creating\nError response from daemon: invalid restart policy: maximum retry count can only be used with 'on-failure'"
+ },
+ {
+  "case": "deploy-delay-window",
+  "yaml": "    deploy:\n      restart_policy:\n        condition: on-failure\n        delay: 5s\n        window: 30s\n",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "condition": "on-failure",
+    "delay": "5s",
+    "window": "30s"
+   },
+   "placement": {}
+  },
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "on-failure",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "deploy-max-string",
+  "yaml": "    deploy:\n      restart_policy:\n        condition: on-failure\n        max_attempts: three\n",
+  "config_ok": false,
+  "config_error": "error while interpolating services.app.deploy.restart_policy.max_attempts: failed to cast to expected type: strconv.Atoi: parsing \"three\": invalid syntax",
+  "create_ok": false,
+  "warned": false,
+  "create_error": "error while interpolating services.app.deploy.restart_policy.max_attempts: failed to cast to expected type: strconv.Atoi: parsing \"three\": invalid syntax"
+ },
+ {
+  "case": "deploy-bad-key",
+  "yaml": "    deploy:\n      restart_policy:\n        condition: on-failure\n        retries: 3\n",
+  "config_ok": false,
+  "config_error": "validating /private/tmp/llm-run-2026-12-02/oracle/cfg4/crk-c-28-5fwf_ikp/compose.yaml: services.app.deploy.restart_policy Additional property retries is not allowed",
+  "create_ok": false,
+  "warned": false,
+  "create_error": "validating /private/tmp/llm-run-2026-12-02/oracle/cfg4/crk-c-28-5fwf_ikp/compose.yaml: services.app.deploy.restart_policy Additional property retries is not allowed"
+ },
+ {
+  "case": "both-always-none",
+  "yaml": "    restart: always\n    deploy:\n      restart_policy:\n        condition: none\n",
+  "config_ok": true,
+  "config_restart": "always",
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "condition": "none"
+   },
+   "placement": {}
+  },
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "no",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "both-no-any",
+  "yaml": "    restart: \"no\"\n    deploy:\n      restart_policy:\n        condition: any\n",
+  "config_ok": true,
+  "config_restart": "no",
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "condition": "any"
+   },
+   "placement": {}
+  },
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "always",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "both-onfail5-max2",
+  "yaml": "    restart: on-failure:5\n    deploy:\n      restart_policy:\n        condition: on-failure\n        max_attempts: 2\n",
+  "config_ok": true,
+  "config_restart": "on-failure:5",
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "condition": "on-failure",
+    "max_attempts": 2
+   },
+   "placement": {}
+  },
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "on-failure",
+   "MaximumRetryCount": 2
+  }
+ },
+ {
+  "case": "deploy-max-0",
+  "yaml": "    deploy:\n      restart_policy:\n        condition: on-failure\n        max_attempts: 0\n",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "condition": "on-failure",
+    "max_attempts": 0
+   },
+   "placement": {}
+  },
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "on-failure",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "version2-no",
+  "yaml": "    restart: no\n",
+  "config_ok": true,
+  "config_restart": "no",
+  "config_deploy": null,
+  "create_ok": true,
+  "warned": true,
+  "inspect": {
+   "Name": "no",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "unset",
+  "yaml": "",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": null,
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "no",
+   "MaximumRetryCount": 0
+  }
+ },
+ {
+  "case": "deploy-sometimes",
+  "yaml": "    deploy:\n      restart_policy:\n        condition: sometimes\n",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "condition": "sometimes"
+   },
+   "placement": {}
+  },
+  "create_ok": false,
+  "warned": false,
+  "create_error": "Network crk-c-35_default  Creating\n Network crk-c-35_default  Created\n Container crk-c-35-app-1  Creating\nError response from daemon: invalid restart policy: unknown policy 'sometimes'; use one of 'no', 'always', 'on-failure', or 'unless-stopped'"
+ },
+ {
+  "case": "deploy-on_failure",
+  "yaml": "    deploy:\n      restart_policy:\n        condition: on_failure\n",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "condition": "on_failure"
+   },
+   "placement": {}
+  },
+  "create_ok": false,
+  "warned": false,
+  "create_error": "Network crk-c-36_default  Creating\n Network crk-c-36_default  Created\n Container crk-c-36-app-1  Creating\nError response from daemon: invalid restart policy: unknown policy 'on_failure'; use one of 'no', 'always', 'on-failure', or 'unless-stopped'"
+ },
+ {
+  "case": "deploy-any-max2",
+  "yaml": "    deploy:\n      restart_policy:\n        condition: any\n        max_attempts: 2\n",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "condition": "any",
+    "max_attempts": 2
+   },
+   "placement": {}
+  },
+  "create_ok": false,
+  "warned": false,
+  "create_error": "Network crk-c-37_default  Creating\n Network crk-c-37_default  Created\n Container crk-c-37-app-1  Creating\nError response from daemon: invalid restart policy: maximum retry count can only be used with 'on-failure'"
+ },
+ {
+  "case": "restart-yes",
+  "yaml": "    restart: yes\n",
+  "config_ok": true,
+  "config_restart": "yes",
+  "config_deploy": null,
+  "create_ok": false,
+  "warned": false,
+  "create_error": "Network crk-c-38_default  Creating\n Network crk-c-38_default  Created\n Container crk-c-38-app-1  Creating\nError response from daemon: invalid restart policy: unknown policy 'yes'; use one of 'no', 'always', 'on-failure', or 'unless-stopped'"
+ },
+ {
+  "case": "restart-quoted-true",
+  "yaml": "    restart: \"true\"\n",
+  "config_ok": true,
+  "config_restart": "true",
+  "config_deploy": null,
+  "create_ok": false,
+  "warned": false,
+  "create_error": "Network crk-c-39_default  Creating\n Network crk-c-39_default  Created\n Container crk-c-39-app-1  Creating\nError response from daemon: invalid restart policy: unknown policy 'true'; use one of 'no', 'always', 'on-failure', or 'unless-stopped'"
+ },
+ {
+  "case": "deploy-delay-only",
+  "yaml": "    deploy:\n      restart_policy:\n        delay: 2s\n",
+  "config_ok": true,
+  "config_restart": null,
+  "config_deploy": {
+   "resources": {},
+   "restart_policy": {
+    "delay": "2s"
+   },
+   "placement": {}
+  },
+  "create_ok": true,
+  "warned": false,
+  "inspect": {
+   "Name": "no",
+   "MaximumRetryCount": 0
+  }
+ }
+]
